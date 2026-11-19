@@ -1,3 +1,6 @@
 [tools]
 bun = "latest"
 nub = "latest"
+
+[tasks.test]
+run = "node --test scripts/check-content.test.mjs"

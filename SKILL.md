@@ -1,4 +1,5 @@
 ---
+
 name: lightcms-skills
 description: Build, customize, audit, and publish LightCMS-compatible static-site templates. Use this skill whenever the user mentions LightCMS templates, a LightCMS-ready repository, or wants to create, port, or customize a blog or documentation starter for Hugo, Astro/Starlight, Zola, Eleventy, Jekyll, Zine, or mdBook. Also use it for content-folder layout, YAML front matter, slug and filename compatibility, mise tasks, GitHub Actions deployment, or verifying that a site still builds after LightCMS creates a file. Trigger it even when the user only says “make a template like the light-cms org” or “connect this site to LightCMS.”
 license: Apache-2.0
@@ -36,6 +37,8 @@ Pick one primary route before editing. If the request is ambiguous, inspect the 
 | Port an existing site to LightCMS                      | Read [references/content-contract.md](references/content-contract.md) and the matching SSG reference; focus on collection discovery and filename compatibility |
 | Author or fix content in an existing LightCMS repo     | Read [references/content-contract.md](references/content-contract.md); only load an SSG reference when a build or URL issue appears                            |
 | Deploy or fix CI                                       | Read [references/deployment.md](references/deployment.md) and the matching SSG reference                                                                       |
+| Add OpenGraph / social previews                        | Read [references/og-image.md](references/og-image.md) and the matching SSG reference                                                                           |
+| Migrate front matter between generators                | Read [references/frontmatter-adapter.md](references/frontmatter-adapter.md) and [references/content-contract.md](references/content-contract.md)             |
 | Add a new SSG variant                                  | Follow the structure of an existing reference, then add a row to the matrix below and a link in this file                                                      |
 
 ## Choose the generator
@@ -56,12 +59,12 @@ Use the user's stated generator. If they have no preference, recommend based on 
 
 1. **Inspect before writing.** List the repo, read its README, config, `mise.toml`, CI workflow, and one sample post. Preserve unrelated user changes. If the repo already has a generator, customize it instead of replacing it.
 2. **Decide the collection mapping.** Name the top-level directory LightCMS will show and the folder inside it where writers will work. Examples: Hugo `content` → `content/posts`; Astro `src` → `src/content/docs/blog`; Jekyll `_posts` → files directly in `_posts`. Write this mapping in the README.
-3. **Scaffold the minimum complete site.** Home page, about page, one section index, two sample posts, a 404 page, plain CSS, a favicon, and an RSS/feed where the generator supports it. No theme dependency unless the user asked for one.
-4. **Add the shared front matter.** Use `title`, `description`, `date`, `draft`, and `tags` in every sample post. Use ISO dates. Add `keywords` when the generator emits meta keywords. Do not put Hugo-only fields in a non-Hugo template. If the generator expects taxonomies in a different shape (Zola nests them under `taxonomies`), add a build-time mirror rather than making writers fill two fields; see the Zola reference.
+3. **Scaffold the minimum complete site.** Home page, about page, one section index, two sample posts, a 404 page, plain CSS, a favicon, a site-wide default OpenGraph image, and an RSS/feed where the generator supports it. No theme dependency unless the user asked for one.
+4. **Add the shared front matter.** Use `title`, `description`, `date`, `draft`, and `tags` in every sample post. Use ISO dates. Add `keywords` when the generator emits meta keywords. Do not put Hugo-only fields in a non-Hugo template. If the generator expects taxonomies in a different shape (Zola nests them under `taxonomies`), add a build-time mirror rather than making writers fill two fields; see the Zola reference. Keep `image` optional and fall back to the site default for OpenGraph tags; see [references/og-image.md](references/og-image.md).
 5. **Make slugs safe.** Document the Slug field in the README. For Jekyll, add `_plugins/nodate.rb` so arbitrary LightCMS filenames load. For Astro, either instruct writers to set a human slug or add a `generateId()` that derives an ID from `data.title`. For Eleventy, add a computed `permalink` if the project should not expose filenames.
 6. **Wire `mise.toml`.** Provide at least `start`/`dev`, `build`, and, where useful, `install`, `index`, and `deploy`. Keep the task names consistent with the existing templates so contributors can move between repos.
 7. **Wire CI.** Use a pinned `ghcr.io/jdx/mise` container, `mise trust`, `mise deps`, and the same `mise run build` a contributor uses. Upload the generator's real output directory. Grant only the permissions the deploy target needs.
-8. **Write the README.** State the stack, the content path, the front matter fields, the build command, the deploy target, and the one thing a writer must not change. The README is part of the template's usability.
+8. **Write the README.** State the stack, the content path, the front matter fields (including the optional `image` override), the build command, the deploy target, and the one thing a writer must not change. The README is part of the template's usability.
 9. **Verify from a clean state.** Remove generated output and dependency folders, run the build, and inspect the rendered HTML for the home page, a post, the feed, and a 404. Check that the base path is correct for the intended host.
 
 ## Validate before handing off
@@ -74,6 +77,8 @@ Run the generator's build, then check:
 - Dates render correctly and do not shift by a day.
 - The feed and 404 exist if the template claims them.
 - Assets load when the site is served under its project path, not only at `/`.
+- `og:url`, `og:image`, and canonical URLs are absolute, use the deployed origin and base path, and fall back to the site default when a post has no `image`.
+- A top-level `image:` reaches `og:image` without a mirror block: Hugo `.Params.image`, Jekyll `page.image`, Eleventy `image`, Astro schema `entry.data.image`, Zine schema field, and Zola raw front matter; mdBook serves only a site-wide default. Every `og:image` is a single line starting with `http` or `/`.
 - `mise run build` works from a fresh clone.
 - The CI artifact path matches the build output.
 - No `node_modules`, `_site`, `public`, `dist`, `book`, or `.sass-cache` is committed.
@@ -89,7 +94,7 @@ node /path/to/lightcms-skills/scripts/check-content.mjs content
 node /path/to/lightcms-skills/scripts/check-content.mjs src --allow-no-frontmatter
 ```
 
-It catches missing titles/descriptions, non-ISO dates, string drafts, string tags, and epoch filenames. It accepts TOML front matter because Hugo and Zola templates often start that way, but LightCMS writes YAML; test at least one YAML entry.
+It catches missing titles/descriptions, non-ISO dates, string drafts, string tags, epoch filenames, and malformed `image` values. It accepts TOML front matter because Hugo and Zola templates often start that way, but LightCMS writes YAML; test at least one YAML entry. Its tests run with `node --test scripts/check-content.test.mjs` (or `mise run test`).
 
 For a content-only change, run the same build and check the changed page. A content change that breaks the build is still a template bug, not a writer mistake.
 
@@ -97,6 +102,7 @@ For a content-only change, run the same build and check the changed page. A cont
 
 - **Putting content only under a nested framework path with no explanation.** It is still reachable through the top-level collection, but the README must say so.
 - **Relying on an epoch filename.** It is the default, not a requirement. Tell writers to replace it with a slug.
+- **Adding a duplicate generator-specific block to every content file.** Zola drops unknown top-level keys such as `image:`, and Astro/Zine strip or reject fields not in their schema; do not write `extra: image:` into each LightCMS-managed Markdown file to work around it. Read the writer's top-level field in the template, declare it in the schema, or adapt it during the build so the front matter stays clean; see [og-image.md](references/og-image.md#top-level-custom-fields-across-generators).
 - **Adding a `slug` or `permalink` front matter field and expecting LightCMS to treat it as routing configuration.** LightCMS preserves unknown fields through its additional-fields drawer, but the normal form does not own those keys and a writer may not see them. Prefer the filename or a generator-level rule.
 - **Using a `baseURL` or `base` that only works at the domain root.** GitHub Pages project sites live under `/<repo>/`; Cloudflare Pages and Vercel usually live at `/`.
 - **Committing generated output.** It hides broken builds and creates noisy diffs.
@@ -116,6 +122,8 @@ For a content-only change, run the same build and check the changed page. A cont
 | [references/zine.md](references/zine.md)                           | Working with the Zine two-repo setup or converting Markdown to SuperMD                  |
 | [references/mdbook.md](references/mdbook.md)                       | Building or customizing the mdBook documentation template                               |
 | [references/deployment.md](references/deployment.md)               | Wiring GitHub Pages, Cloudflare Pages, Vercel, Netlify, or Surge                        |
+| [references/og-image.md](references/og-image.md)                   | OpenGraph, Twitter Card, canonical URLs, and post-level image overrides                |
+| [references/frontmatter-adapter.md](references/frontmatter-adapter.md) | Converting front matter between Zola, Hugo, Jekyll, Eleventy, and Astro             |
 | [references/quality-checklist.md](references/quality-checklist.md) | Reviewing a finished template or a port                                                 |
 
 ## What a finished handoff looks like

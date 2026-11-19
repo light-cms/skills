@@ -21,6 +21,8 @@ The folder name and the `name` in `SKILL.md` should match. If your setup discove
 - Porting an existing SSG site: finding the top-level collection, fixing epoch filenames, checking YAML dates, and wiring CI.
 - Authoring content: required fields, ISO dates, drafts, tags, images, and the Jekyll `nodate` plugin.
 - Deploying to GitHub Pages, Cloudflare Pages, Vercel, Netlify, or Surge.
+- OpenGraph/Twitter Card metadata, canonical URLs, and optional per-post preview images.
+- Converting front matter between generators with the universal adapter.
 - Reviewing a finished template with the quality checklist.
 
 ## The content checker
@@ -32,7 +34,9 @@ node scripts/check-content.mjs _posts
 node scripts/check-content.mjs src --allow-no-frontmatter   # mdBook
 ```
 
-It exits non-zero on missing titles/descriptions, invalid dates, non-boolean drafts, and epoch filenames. TOML front matter is accepted because Hugo and Zola samples often use it; LightCMS itself writes YAML, so always test at least one YAML entry.
+It exits non-zero on missing titles/descriptions, invalid ISO dates, non-boolean drafts, and epoch filenames, and warns on non-list tags, malformed image paths, and non-lowercase slugs. TOML front matter is accepted because Hugo and Zola samples often use it; LightCMS itself writes YAML, so always test at least one YAML entry.
+
+Run the checker's own tests with `node --test scripts/check-content.test.mjs` (or `mise run test`).
 
 ## Layout
 
@@ -48,9 +52,12 @@ references/
   zine.md
   mdbook.md
   deployment.md
+  og-image.md
+  frontmatter-adapter.md
   quality-checklist.md
 scripts/
   check-content.mjs
+  check-content.test.mjs
 ```
 
 ## Scope

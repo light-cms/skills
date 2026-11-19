@@ -33,34 +33,34 @@ LightCMS shows the top-level `src` collection; writers work in the `posts` folde
 ```js
 // eleventy.config.js
 export default function (eleventyConfig) {
-  eleventyConfig.addPassthroughCopy({ "src/css": "css" });
-  eleventyConfig.addPassthroughCopy({ "src/assets": "assets" });
+	eleventyConfig.addPassthroughCopy({ "src/css": "css" });
+	eleventyConfig.addPassthroughCopy({ "src/assets": "assets" });
 
-  eleventyConfig.addCollection("posts", (collectionApi) => {
-    return collectionApi
-      .getFilteredByGlob("src/posts/*.{md,njk,html}")
-      .filter((post) => !post.data.draft)
-      .sort((a, b) => a.date - b.date);
-  });
+	eleventyConfig.addCollection("posts", (collectionApi) => {
+		return collectionApi
+			.getFilteredByGlob("src/posts/*.{md,njk,html}")
+			.filter((post) => !post.data.draft)
+			.sort((a, b) => a.date - b.date);
+	});
 
-  eleventyConfig.addFilter("readableDate", (date) => {
-    return new Date(date).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
-  });
+	eleventyConfig.addFilter("readableDate", (date) => {
+		return new Date(date).toLocaleDateString("en-US", {
+			year: "numeric",
+			month: "long",
+			day: "numeric",
+		});
+	});
 
-  return {
-    dir: {
-      input: "src",
-      includes: "_includes",
-      output: "_site",
-    },
-    pathPrefix: "/eleventy_blog/",
-    markdownTemplateEngine: "njk",
-    htmlTemplateEngine: "njk",
-  };
+	return {
+		dir: {
+			input: "src",
+			includes: "_includes",
+			output: "_site",
+		},
+		pathPrefix: "/eleventy_blog/",
+		markdownTemplateEngine: "njk",
+		htmlTemplateEngine: "njk",
+	};
 }
 ```
 
@@ -75,12 +75,15 @@ The templates use the `url` filter for links, which applies `pathPrefix`. Hand-w
 
 ```markdown
 ---
+
 title: First Post
 description: What this starter includes.
 date: "2026-01-10T00:00:00Z"
 draft: false
 tags:
-  - intro
+
+- intro
+
 ---
 
 Body text.
@@ -90,7 +93,7 @@ The directory data file applies the layout automatically:
 
 ```json
 {
-  "layout": "post.njk"
+	"layout": "post.njk"
 }
 ```
 
@@ -113,17 +116,17 @@ A timestamp filename becomes `/posts/1792167272/`. Two ways to prevent that:
 
 ```js
 export default {
-  layout: "post.njk",
-  eleventyComputed: {
-    permalink: (data) => {
-      const source = data.slug || data.title || data.page.fileSlug;
-      const slug = String(source)
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "");
-      return `/posts/${slug}/`;
-    },
-  },
+	layout: "post.njk",
+	eleventyComputed: {
+		permalink: (data) => {
+			const source = data.slug || data.title || data.page.fileSlug;
+			const slug = String(source)
+				.toLowerCase()
+				.replace(/[^a-z0-9]+/g, "-")
+				.replace(/^-|-$/g, "");
+			return `/posts/${slug}/`;
+		},
+	},
 };
 ```
 
@@ -137,6 +140,27 @@ LightCMS's `url` field is not wired to Eleventy by default. If you want a manual
 - Eleventy still writes the draft page itself unless it is also excluded from the build. If a draft must not be public, add `eleventyExcludeFromCollections` or move it outside `src/posts`.
 - `date` accepts ISO strings. The collection sorts ascending and the templates reverse the list for newest-first display.
 - A missing `date` gives the file's creation time, which can produce unstable ordering. Keep a date on every post.
+
+## OpenGraph and social metadata
+
+Eleventy's built-in `url` filter adds `pathPrefix` but **not** the origin, so `og:url` and `og:image` need a second filter that joins the prefix-aware path to a configured site origin:
+
+```js
+// eleventy.config.js
+const origin = "https://example.github.io/";
+eleventyConfig.addFilter("absoluteUrl", (path) => new URL(path, origin).href);
+```
+
+In `src/_includes/base.njk` (with per-page overrides in `post.njk`):
+
+```njk
+<meta property="og:url" content="{{ page.url | url | absoluteUrl }}" />
+<meta property="og:title" content="{{ title or site.title }}" />
+<meta property="og:description" content="{{ description or site.description }}" />
+<meta property="og:image" content="{{ (image or '/og-image.png') | url | absoluteUrl }}" />
+```
+
+Ship `src/og-image.png` and pass it through `addPassthroughCopy`, or put the default under `src/assets/`. An external `https://...` `image` passes through `new URL(...)` unchanged. Keep the origin in config or a global data file, not in every template. See [og-image.md](og-image.md).
 
 ## Build and CI
 

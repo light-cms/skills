@@ -62,12 +62,15 @@ Zola supports TOML front matter with `+++` and YAML front matter with `---`. Lig
 
 ```markdown
 ---
+
 title: First Post
 description: What this starter includes.
-date: 2026-01-10T00:00:00Z
+date: "2026-01-10T00:00:00Z"
 draft: false
 tags:
-  - intro
+
+- intro
+
 ---
 
 Body text.
@@ -77,6 +80,7 @@ The section index:
 
 ```markdown
 ---
+
 title: Blog
 description: All posts.
 sort_by: date
@@ -122,11 +126,17 @@ taxonomies:
 
 A page with only the LightCMS-shaped `tags` list builds, but it does not populate Zola's tag pages. If the template exposes a tags page, pick one of these approaches:
 
-- **Mirror the field before the build.** Add a small script that copies top-level `tags` into `taxonomies.tags` and run it before `zola build`. This keeps the writer's LightCMS form simple and lets Zola render tag pages. Make the script idempotent; it rewrites generated front matter only when the tags change.
+- **Mirror the field at build time.** Add a small script that copies top-level `tags` into `taxonomies.tags` and run it before `zola build`. This keeps the writer's LightCMS form simple and lets Zola render tag pages. Make the script idempotent. Keep the committed Markdown as LightCMS wrote it: mirror on a staging copy or restore the files after the build, unless the team accepts generated `taxonomies:` blocks in content.
 - **Drop tag pages.** Keep the top-level `tags` list as metadata, do not configure a Zola taxonomy, and do not promise tag browsing. This is the simpler option for a minimal starter.
 - **Expose `taxonomies` as an additional LightCMS field.** This works only if writers remember to use the additional-fields drawer; do not make it the default.
 
 Do not ship TOML sample posts with `[taxonomies]` and call the template LightCMS-ready. LightCMS writes YAML with a top-level `tags` list, so the sample would not match what a writer actually creates.
+
+### Top-level custom fields are dropped
+
+Zola parses only its built-in page and section keys at the top level. It accepts other keys but discards them: on Zola 0.23.6, a page with `image: /foo.webp` renders with `page.extra` empty. LightCMS writes additional fields such as `image:` at the top level, so a template that reads `page.extra.image` gets nothing unless the content adds an `extra:` block.
+
+Do not fix this by committing a duplicated `extra:` block into every Markdown file. Keep the writer's front matter clean and read the top-level field from the raw Markdown in the template with `load_data` + `regex_replace`, or use `page.extra.image` only when the content really puts it under `extra:` (native Zola sample posts, or an adapter whose output the team accepts). The working `card.html` partial and its regex rules are in [og-image.md](og-image.md#zola-top-level-image-without-extra-blocks).
 
 ## URLs and slugs
 
@@ -159,6 +169,19 @@ content/blog/2026-01-10-hello-world.md  →  /blog/hello-world/
 ```
 
 LightCMS's slug validator allows this shape, so a writer can use `2026-01-10-hello-world` as the slug and get both a clean URL and a date. This is optional; the front matter date is still the source of truth.
+
+## OpenGraph and social metadata
+
+Emit `og:*`, `twitter:card`, and `<link rel="canonical">` in `templates/base.html`, with `page.permalink` for `og:url` and `get_url` for the default image:
+
+```html
+<meta property="og:url" content="{{ page.permalink | safe }}" />
+<meta property="og:title" content="{{ page.title }}" />
+<meta property="og:description" content="{{ page.description | default(value=config.description) }}" />
+<meta property="og:image" content="{{ get_url(path='og-image.png', trailing_slash=true) }}" />
+```
+
+`get_url` returns a full URL including `config.base_url`, so the GitHub Pages project path is preserved. For a post-level override, read the writer's top-level `image:` from the raw Markdown (see above) or, for native Zola posts, check `page.extra.image`; pass an external `https://...` value through unchanged and fall back to `config.extra.og_image` or `static/og-image.png`. See [og-image.md](og-image.md).
 
 ## Build, preview, and search
 
@@ -249,3 +272,5 @@ Then check:
 - `public/atom.xml` exists if feeds are enabled.
 - The `base_url` does not leak another project's path.
 - Tags render only if a taxonomy and template exist.
+- A post with top-level `image:` (inline, quoted, or `>-`) emits that image as `og:image`, and no `extra:` block exists in the Markdown.
+- Every rendered `og:image` is a single line that starts with `http` or `/`.

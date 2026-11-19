@@ -102,12 +102,15 @@ Test the result. Jekyll's `:title` placeholder is derived from the filename, so 
 
 ```markdown
 ---
+
 title: First Post
 description: What this starter includes.
 date: "2026-01-10T00:00:00Z"
 draft: false
 tags:
-  - intro
+
+- intro
+
 ---
 
 Body text.
@@ -122,6 +125,19 @@ Jekyll's `draft` key is not the same as its `_drafts/` folder. A `draft: true` p
 - filter `site.posts` in Liquid.
 
 Do not claim `draft: true` hides a post without implementing it.
+
+## OpenGraph and social metadata
+
+Set `url` to the origin only and `baseurl` to `/<repo>`, then use `absolute_url` in `_layouts/default.html` for tags that external crawlers read:
+
+```liquid
+<meta property="og:url" content="{{ page.url | absolute_url }}" />
+<meta property="og:title" content="{{ page.title | default: site.title }}" />
+<meta property="og:description" content="{{ page.description | default: site.description }}" />
+<meta property="og:image" content="{{ page.image | default: '/assets/og-image.png' | absolute_url }}" />
+```
+
+`absolute_url` prepends both `url` and `baseurl`, so the GitHub Pages project path is included; `relative_url` is for CSS and links inside the page. Note that `absolute_url` on a full `https://...` `page.image` does not prepend the site origin. Ship `assets/og-image.png` as the default and document `image` as an optional additional LightCMS field. See [og-image.md](og-image.md).
 
 ## Build and preview
 

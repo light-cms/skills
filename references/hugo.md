@@ -70,12 +70,15 @@ Hugo accepts YAML, so a LightCMS-created file works:
 
 ```markdown
 ---
+
 title: First Post
 description: What this starter includes.
 date: "2026-01-10T00:00:00Z"
 draft: false
 tags:
-  - intro
+
+- intro
+
 ---
 
 Body text.
@@ -108,6 +111,23 @@ url: /custom/path/
 ```
 
 `url` is one of LightCMS's configured fields, so it survives an edit. Hugo also supports `slug`, but LightCMS does not expose it by default; prefer the filename.
+
+## OpenGraph and social metadata
+
+Add `og:*`, `twitter:card`, and `<link rel="canonical">` to `layouts/_default/baseof.html`, overriding them in `single.html` for posts:
+
+```html
+<meta property="og:url" content="{{ .Permalink }}" />
+<meta property="og:title" content="{{ .Title }}" />
+<meta property="og:description" content="{{ with .Description }}{{ . }}{{ else }}{{ .Site.Params.description }}{{ end }}" />
+{{- $image := .Params.image | default "og-image.png" -}}
+{{- if not (findRE `^https?://` $image) -}}
+  {{- $image = urls.AbsURL (replaceRE `^/` "" $image) -}}
+{{- end -}}
+<meta property="og:image" content="{{ $image }}" />
+```
+
+Hugo preserves unknown top-level front matter keys in `.Params` (lowercased), so `.Params.image` reads the LightCMS field directly with no `extra:` block needed. `urls.AbsURL` (alias `absURL`) builds an absolute URL from `baseURL`. **Omit the leading slash**: `urls.AbsURL "images/og.png"` keeps the `/<repo>/` path on GitHub Pages, while `urls.AbsURL "/images/og.png"` drops it. Pass a full `https://...` value from `.Params.image` through unchanged. Ship `static/og-image.png` as the default so a writer who omits `image` still gets a valid preview. See [og-image.md](og-image.md#top-level-custom-fields-across-generators).
 
 ## Build and preview
 

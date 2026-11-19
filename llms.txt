@@ -1,8 +1,8 @@
 # LightCMS
 
-> Git-backed content workspace and headless CMS for static site generators.
+> Git based content workspace and headless CMS for static site generators.
 
-LightCMS is a lightweight, Git-backed content management workspace designed for editing and publishing Markdown content directly to GitHub repositories. It gives developers and content authors an intuitive editing environment without database locks, proprietary hosting dependencies, or CMS lock-in.
+LightCMS is a lightweight, Git based content management workspace designed for editing and publishing Markdown content directly to GitHub repositories. It gives developers and content authors an intuitive editing environment without database locks, proprietary hosting dependencies, or CMS lock-in.
 
 ## Key Features
 
@@ -14,8 +14,9 @@ LightCMS is a lightweight, Git-backed content management workspace designed for 
 
 ## Core Links
 
-- [Website](https://lightcms.me): Official LightCMS homepage
-- [Documentation](https://lightcms.me/docs): Getting started guides, configuration, and SSG integrations
-- [About](https://lightcms.me/about): Architecture and philosophy behind LightCMS
-- [Skills and SSG Templates](https://lightcms.me/skills/llms.txt): Detailed developer conventions and templates for static site generators
+- [Website](https://www.lightcms.me): Official LightCMS homepage
+- [Documentation](https://www.lightcms.me/docs): Getting started guides, configuration, and SSG integrations
+- [About](https://www.lightcms.me/about): Architecture and philosophy behind LightCMS
+- [Skills and SSG Templates](https://www.lightcms.me/skills/llms.txt): Detailed developer conventions and templates for static site generators
 - [GitHub Repository](https://github.com/light-cms/lightcms): Open source repository
+- [lightcms mcp](https://www.lightcms.me/mcp): MCP for LightCMS

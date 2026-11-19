@@ -1,6 +1,7 @@
 # Deployment Reference
 
-The template's build command is the contract. Every host should run the same command a contributor runs locally, and every host should publish the generator's real output directory.
+The template's build command is the contract. Every host should run the same command a contributor
+runs locally, and every host should publish the generator's real output directory.
 
 ## Output directories
 
@@ -30,6 +31,8 @@ Set the site's base path before deploying:
 | Custom domain              | The domain root                    | Root path                                                                                                                                                      |
 
 If assets 404 only on the deployed site, the base path is wrong. If they 404 only locally, the local server is not serving under the base path; test with the production-style command.
+
+Social crawlers read `og:url` and `og:image` from the built HTML, not from the browser's address bar. They must be absolute URLs pointing at the deployed origin and including the project path; a site origin left at `localhost`, `example.com`, or the template author's domain produces broken previews that a writer cannot fix. See [og-image.md](og-image.md) for the generator's base-aware URL helper.
 
 ## GitHub Pages with Actions
 
@@ -159,7 +162,7 @@ After the first deploy:
 
 - Open the home page and a post from a private window.
 - Check the browser console for 404s on CSS, fonts, and images.
-- Check that canonical URLs and feeds use the deployed origin, not `localhost` or the org's domain.
+- Check that canonical URLs, `og:url`, `og:image`, and feeds use the deployed origin, not `localhost` or the org's domain, and that the default preview image returns 200.
 - Open a draft URL; it should 404 if drafts are excluded.
 - Push a LightCMS-style entry and confirm the workflow runs and the page appears.
 - Confirm the 404 page works on the host (some hosts need a `404.html` at the root).

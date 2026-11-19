@@ -60,6 +60,7 @@ mdBook renders the chapter Markdown as-is. A LightCMS-created file starts with:
 
 ```markdown
 ---
+
 title: My Chapter
 date: "2026-10-14T10:00:00Z"
 draft: false
@@ -78,17 +79,17 @@ import { cp, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 async function strip(dir) {
-  for (const entry of await readdir(dir, { withFileTypes: true })) {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) {
-      await strip(path);
-      continue;
-    }
-    if (!entry.name.endsWith(".md")) continue;
-    const source = await readFile(path, "utf8");
-    const cleaned = source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "");
-    await writeFile(path, cleaned);
-  }
+	for (const entry of await readdir(dir, { withFileTypes: true })) {
+		const path = join(dir, entry.name);
+		if (entry.isDirectory()) {
+			await strip(path);
+			continue;
+		}
+		if (!entry.name.endsWith(".md")) continue;
+		const source = await readFile(path, "utf8");
+		const cleaned = source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "");
+		await writeFile(path, cleaned);
+	}
 }
 
 await cp("src", ".build-src", { recursive: true });
@@ -154,6 +155,7 @@ jobs:
 - No RSS feed.
 - No automatic listing of unlinked files.
 - No per-page SEO metadata beyond the chapter title.
+- No native per-page OpenGraph or canonical tag control in `<head>`; do not promise social preview cards for chapters (see [og-image.md](og-image.md)).
 - No content collection beyond `src/`.
 
 If the user asks for a blog with tags, dates, and drafts, steer them to Hugo, Zola, Eleventy, or Astro. Use mdBook when the job is a book with a table of contents.

@@ -113,15 +113,16 @@ description: One sentence used for SEO and cards.
 date: '2026-10-14T10:00:00Z'
 draft: false
 tags:
+
 - lightcms
 - static-sites
-  keywords:
-- git-based cms
 
 ---
 
 The body starts here.
 ```
+
+Optional `keywords` uses the same YAML list shape as `tags`.
 
 ### Fields that work everywhere
 
@@ -136,15 +137,16 @@ The body starts here.
 
 ### Fields to add only when the generator uses them
 
-| Field                       | Used by               | Caution                                                                             |
-| --------------------------- | --------------------- | ----------------------------------------------------------------------------------- |
-| `weight`                    | Hugo, Zola            | Changes ordering; do not add by default                                             |
-| `slug`                      | Zola, Astro/Starlight | LightCMS preserves it as an additional field, but routing should not depend on that |
-| `url`                       | Hugo                  | A configured LightCMS field, so it survives edits                                   |
-| `permalink`                 | Jekyll, Eleventy      | Not a built-in LightCMS field; verify it survives an edit                           |
-| `layout`                    | Jekyll, Eleventy      | Better set through config defaults or directory data                                |
-| `isCJKLanguage`, `headless` | Hugo                  | Hugo-specific; omit from others                                                     |
-| `publishDate`, `expiryDate` | Hugo                  | Scheduling only works if the template honors it                                     |
+| Field                       | Used by               | Caution                                                                                    |
+| --------------------------- | --------------------- | ------------------------------------------------------------------------------------------ |
+| `weight`                    | Hugo, Zola            | Changes ordering; do not add by default                                                    |
+| `slug`                      | Zola, Astro/Starlight | LightCMS preserves it as an additional field, but routing should not depend on that        |
+| `url`                       | Hugo                  | A configured LightCMS field, so it survives edits                                          |
+| `permalink`                 | Jekyll, Eleventy      | Not a built-in LightCMS field; verify it survives an edit                                  |
+| `layout`                    | Jekyll, Eleventy      | Better set through config defaults or directory data                                       |
+| `image`                     | All (for `og:image`)  | Optional additional field; always ship a site-wide default; see [og-image.md](og-image.md) |
+| `isCJKLanguage`, `headless` | Hugo                  | Hugo-specific; omit from others                                                            |
+| `publishDate`, `expiryDate` | Hugo                  | Scheduling only works if the template honors it                                            |
 
 ### Date rules
 
@@ -168,6 +170,8 @@ Test with a date that is near midnight UTC; a template that shifts the day is a 
 LightCMS's editor has an additional-fields drawer for keys outside the built-in form. Those keys are preserved when the entry is saved. However, they are not part of the CMS's routing or validation. Use them for optional metadata, not for the only way a page gets a URL.
 
 If a template depends on a custom key, add it to the sample posts and document it in the README. If the key is required, the build will fail when a writer omits it; prefer a generator default instead.
+
+When porting content between generators that nest custom keys differently (notably Zola's `extra` and `taxonomies`), [frontmatter-adapter.md](frontmatter-adapter.md) provides an idempotent converter.
 
 ## Content that is not a post
 
@@ -200,6 +204,10 @@ LightCMS can insert image URLs and can upload images depending on the deployment
 - mdBook: images can live beside the chapter or under `src/`.
 
 Always include alt text. A missing image should not break the build; use a normal Markdown image rather than a shortcode that only one generator understands.
+
+### OpenGraph preview images
+
+Social crawlers do not see the Markdown body; they read `og:*` tags from `<head>`. Ship a site-wide default preview image (1200×630) in the generator's static folder and let an optional `image` front matter field override it. Because `image` is an additional LightCMS field rather than a built-in form field, a writer may omit it: a missing `image` must still produce a valid, absolute `og:image`. Build `og:url` and `og:image` with the generator's base-aware URL helper so they include the deployed origin and project path. See [og-image.md](og-image.md) for the tag set and per-generator helpers.
 
 ## Drafts and scheduling
 

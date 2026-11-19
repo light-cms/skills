@@ -115,10 +115,10 @@ The mapping in the org template:
 
 ```js
 const DIRECTORY_MAPPINGS = [
-  { src: "content/posts", dest: "content/blog", layout: "post.shtml" },
-  { src: "content/blog", dest: "content/blog", layout: "post.shtml" },
-  { src: "content/devlogs", dest: "content/devlog", layout: "page.shtml" },
-  { src: "content/notes", dest: "content/notes", layout: "page.shtml" },
+	{ src: "content/posts", dest: "content/blog", layout: "post.shtml" },
+	{ src: "content/blog", dest: "content/blog", layout: "post.shtml" },
+	{ src: "content/devlogs", dest: "content/devlog", layout: "page.shtml" },
+	{ src: "content/notes", dest: "content/notes", layout: "page.shtml" },
 ];
 ```
 
@@ -153,6 +153,7 @@ Do not assume unknown YAML keys are harmless; test the converted `.smd`.
 - `.smd` files are not editable as normal Markdown in LightCMS. The content repo must hold `.md`; the site repo holds `.smd`.
 - Images: `md2smd` copies referenced images when they are in the source directory; verify the paths survive conversion.
 - Drafts: the Ziggy schema has `draft`, but the conversion must preserve it and the layout must honor it.
+- OpenGraph: `.shtml` layouts own `<head>`, so `og:*` and canonical tags belong there, built with the site's configured origin. Confirm that `md2smd` and the Ziggy schema preserve `image` before using it for `og:image`, and ship a site-wide default; see [og-image.md](og-image.md).
 
 For a normal user who just wants a blog, recommend Hugo, Astro, Zola, Eleventy, or Jekyll instead. The Zine pipeline is worth it only when the user values Zine's SuperHTML model enough to maintain two repos and a conversion script.
 
