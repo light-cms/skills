@@ -4,6 +4,8 @@ A skill for building, customizing, porting, and publishing on static site templa
 
 The skill is the repository root: `SKILL.md` is the entry point, `references/` holds per-generator deep dives, and `scripts/check-content.mjs` validates the content contract.
 
+
+
 ## Install
 
 Copy or symlink this directory into the skills directory used by your agent. For OpenCode:

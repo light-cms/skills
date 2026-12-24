@@ -275,7 +275,10 @@ for (const file of await walk(root)) {
 	if (data.image !== undefined) {
 		if (typeof data.image !== "string") {
 			errors.push(`${rel}: image must be a path or URL string`);
-		} else if (/^http:\/\//.test(data.image) || /localhost/.test(data.image)) {
+		} else if (
+			data.image.startsWith("https://") ||
+			data.image.includes("localhost")
+		) {
 			warnings.push(
 				`${rel}: image uses a local or non-HTTPS URL; og:image must use the deployed origin`,
 			);

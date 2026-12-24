@@ -1,34 +1,33 @@
 # Deployment Reference
 
-The template's build command is the contract. Every host should run the same command a contributor
-runs locally, and every host should publish the generator's real output directory.
+The template's build command is the contract. Every host should run the same command a contributor runs locally, and every host should publish the generator's real output directory.
 
 ## Output directories
 
-| Generator | Command                              | Publish   |
-| --------- | ------------------------------------ | --------- |
-| Hugo      | `mise run build` (`hugo`)            | `public/` |
-| Astro     | `mise run build` (`astro build`)     | `dist/`   |
-| Zola      | `mise run build` (`zola build`)      | `public/` |
-| Eleventy  | `mise run build` (`eleventy`)        | `_site/`  |
-| Jekyll    | `bundle exec jekyll build`           | `_site/`  |
-| Zine      | `mise run build` (`zine release -f`) | `public/` |
-| mdBook    | `mise run build` (`mdbook build`)    | `book/`   |
+| Generator | Command | Publish |
+| --- | --- | --- |
+| Hugo | `mise run build` (`hugo`) | `public/` |
+| Astro | `mise run build` (`astro build`) | `dist/` |
+| Zola | `mise run build` (`zola build`) | `public/` |
+| Eleventy | `mise run build` (`eleventy`) | `_site/` |
+| Jekyll | `bundle exec jekyll build` | `_site/` |
+| Zine | `mise run build` (`zine release -f`) | `public/` |
+| mdBook | `mise run build` (`mdbook build`) | `book/` |
 
-A wrong publish directory is the most common “the build succeeded but the site is blank” failure.
+A wrong publish directory is the most common "the build succeeded but the site is blank" failure.
 
 ## Base path and URL
 
 Set the site's base path before deploying:
 
-| Host                       | Typical public URL                 | Base setting                                                                                                                                                   |
-| -------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GitHub Pages project site  | `https://<user>.github.io/<repo>/` | Hugo`baseURL` includes `/<repo>/`; Astro `base: "/<repo>"`; Eleventy `pathPrefix: "/<repo>/"`; Jekyll `baseurl: "/<repo>"`; Zola `base_url` includes `/<repo>` |
-| GitHub Pages user/org site | `https://<user>.github.io/`        | Root path                                                                                                                                                      |
-| Cloudflare Pages           | `https://<project>.pages.dev/`     | Root path                                                                                                                                                      |
-| Vercel                     | `https://<project>.vercel.app/`    | Root path                                                                                                                                                      |
-| Netlify                    | `https://<project>.netlify.app/`   | Root path                                                                                                                                                      |
-| Custom domain              | The domain root                    | Root path                                                                                                                                                      |
+| Host | Typical public URL | Base setting |
+| --- | --- | --- |
+| GitHub Pages project site | `https://<user>.github.io/<repo>/` | Hugo `baseURL` includes `/<repo>/`; Astro `base: "/<repo>"`; Eleventy `pathPrefix: "/<repo>/"`; Jekyll `baseurl: "/<repo>"`; Zola `base_url` includes `/<repo>` |
+| GitHub Pages user/org site | `https://<user>.github.io/` | Root path |
+| Cloudflare Pages | `https://<project>.pages.dev/` | Root path |
+| Vercel | `https://<project>.vercel.app/` | Root path |
+| Netlify | `https://<project>.netlify.app/` | Root path |
+| Custom domain | The domain root | Root path |
 
 If assets 404 only on the deployed site, the base path is wrong. If they 404 only locally, the local server is not serving under the base path; test with the production-style command.
 
@@ -48,7 +47,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/jdx/mise:2026.9.6
+      image: ghcr.io/jdx/mise:debian
     steps:
       - uses: actions/checkout@main
       - uses: actions/cache@main
@@ -71,7 +70,7 @@ jobs:
 
 Requirements:
 
-1. The repository's **Settings → Pages → Build and deployment → Source** must be **GitHub Actions**, not “Deploy from a branch.”
+1. The repository's **Settings → Pages → Build and deployment → Source** must be **GitHub Actions**, not "Deploy from a branch."
 2. The workflow needs `pages: write` and `id-token: write`.
 3. The artifact path must match the generator output.
 4. The workflow must run on pushes to the default branch, or on the branch configured for Pages.
@@ -102,7 +101,7 @@ The token must be a repository secret with permission to dispatch. Document the 
 
 Connect the repository in the Cloudflare dashboard:
 
-- Framework preset: the generator, or “None” for Hugo/Zola/mdBook.
+- Framework preset: the generator, or "None" for Hugo/Zola/mdBook.
 - Build command: the same `mise run build`, or the native command if the environment already has the tool.
 - Build output directory: the table above.
 - Environment variables: set `MISE_EXPERIMENTAL=true` if the project uses experimental mise features.

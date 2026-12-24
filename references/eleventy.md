@@ -1,6 +1,7 @@
 # Eleventy Template Reference
 
-Eleventy is the choice when the user wants full templating control with very little JavaScript. The `eleventy_blog` template is a small Nunjucks site with a Markdown post collection.
+Eleventy is the choice when the user wants full templating control with very little JavaScript.
+The `eleventy_blog` template is a small Nunjucks site with a Markdown post collection.
 
 ## Layout
 
