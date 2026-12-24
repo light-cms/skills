@@ -155,12 +155,17 @@ function isValidIsoDate(value) {
 		/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?$/,
 	);
 	if (!match) return false;
-	const [, year, month, day, hour = "00", minute = "00", second = "00", tz] = match;
-	const y = Number(year), m = Number(month), d = Number(day);
+	const [, year, month, day, hour = "00", minute = "00", second = "00", tz] =
+		match;
+	const y = Number(year),
+		m = Number(month),
+		d = Number(day);
 	if (m < 1 || m > 12 || d < 1 || d > 31) return false;
-	if (Number(hour) > 23 || Number(minute) > 59 || Number(second) > 59) return false;
+	if (Number(hour) > 23 || Number(minute) > 59 || Number(second) > 59)
+		return false;
 	if (tz && tz !== "Z") {
-		if (Number(tz.slice(1, 3)) > 23 || Number(tz.slice(4, 6)) > 59) return false;
+		if (Number(tz.slice(1, 3)) > 23 || Number(tz.slice(4, 6)) > 59)
+			return false;
 	}
 	return d <= new Date(Date.UTC(y, m, 0)).getUTCDate();
 }

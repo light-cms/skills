@@ -1,3 +1,8 @@
+---
+name: Template Quality Checklist
+description: Quality checklist for LightCMS templates.
+priority: highest
+---
 # Template Quality Checklist
 
 Use this after building or porting a template, and before calling the work finished. A template is a product someone else will copy; “it builds on my machine” is not the bar.
@@ -132,24 +137,24 @@ For mdBook specifically:
 
 ## Common findings
 
-| Symptom                          | Likely cause                                            | Fix                                                                     |
-| -------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Site is blank after deploy       | Wrong artifact directory                                | Match the table above                                                   |
-| CSS 404s only on GitHub Pages    | Root-relative asset paths                               | Use the generator's base-aware URL helper                               |
-| `og:image` 404s on deployed site | Root-relative `/images/...` or missing site origin      | Use the generator's absolute, base-aware URL helper                     |
-| Blank social card on new posts   | No site-wide default OG image                           | Ship a default image and fall back to it when `image` is absent         |
-| Zola post `image:` is ignored    | Zola drops unknown top-level keys; template reads `page.extra.image` | Read `image:` from raw Markdown, or put `image` under `extra` in native posts |
-| Astro / Starlight `image` is undefined | Field is missing from the collection Zod schema  | Add `image: z.string().optional()` to the schema                          |
-| Hugo/Jekyll/Eleventy `image:` ignored | Wrong accessor (nested key or `page.image` in Eleventy) | Use `.Params.image`, `page.image`, or top-level `image` respectively     |
-| `og:image` contains a newline    | On Zola, `regex_replace` did not match the whole file   | End the regex with `.*\\z` so only the captured value remains           |
-| LightCMS post does not appear    | Wrong collection folder, draft flag, or filename filter | Check the top-level collection and the generator's post reader          |
-| Post URL is a timestamp          | Epoch slug left in place                                | Use a human slug; add a filename-independent rule if needed             |
-| Tag pages are empty              | Generator expects a different taxonomy shape            | Mirror `tags` at build time, or document that tag pages are unsupported |
-| Jekyll silently skips posts      | Default date-prefixed reader                            | Include `_plugins/nodate.rb` and build outside safe mode                |
-| Zola build fails on a date       | Quoted/unquoted date mismatch in the pinned version     | Test with LightCMS's exact YAML; normalize before build if needed       |
-| mdBook shows `---` and `title:`  | YAML front matter rendered as Markdown                  | Add a strip step or do not use mdBook for LightCMS authoring            |
-| Draft still public               | Generator does not honor `draft`                        | Implement a filter or move drafts out of the content root               |
-| CI passes but deploy is stale    | Pages source is a branch, not Actions                   | Switch Pages to GitHub Actions and rerun                                |
+| Symptom                                | Likely cause                                                         | Fix                                                                           |
+| -------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Site is blank after deploy             | Wrong artifact directory                                             | Match the table above                                                         |
+| CSS 404s only on GitHub Pages          | Root-relative asset paths                                            | Use the generator's base-aware URL helper                                     |
+| `og:image` 404s on deployed site       | Root-relative `/images/...` or missing site origin                   | Use the generator's absolute, base-aware URL helper                           |
+| Blank social card on new posts         | No site-wide default OG image                                        | Ship a default image and fall back to it when `image` is absent               |
+| Zola post `image:` is ignored          | Zola drops unknown top-level keys; template reads `page.extra.image` | Read `image:` from raw Markdown, or put `image` under `extra` in native posts |
+| Astro / Starlight `image` is undefined | Field is missing from the collection Zod schema                      | Add `image: z.string().optional()` to the schema                              |
+| Hugo/Jekyll/Eleventy `image:` ignored  | Wrong accessor (nested key or `page.image` in Eleventy)              | Use `.Params.image`, `page.image`, or top-level `image` respectively          |
+| `og:image` contains a newline          | On Zola, `regex_replace` did not match the whole file                | End the regex with `.*\\z` so only the captured value remains                 |
+| LightCMS post does not appear          | Wrong collection folder, draft flag, or filename filter              | Check the top-level collection and the generator's post reader                |
+| Post URL is a timestamp                | Epoch slug left in place                                             | Use a human slug; add a filename-independent rule if needed                   |
+| Tag pages are empty                    | Generator expects a different taxonomy shape                         | Mirror `tags` at build time, or document that tag pages are unsupported       |
+| Jekyll silently skips posts            | Default date-prefixed reader                                         | Include `_plugins/nodate.rb` and build outside safe mode                      |
+| Zola build fails on a date             | Quoted/unquoted date mismatch in the pinned version                  | Test with LightCMS's exact YAML; normalize before build if needed             |
+| mdBook shows `---` and `title:`        | YAML front matter rendered as Markdown                               | Add a strip step or do not use mdBook for LightCMS authoring                  |
+| Draft still public                     | Generator does not honor `draft`                                     | Implement a filter or move drafts out of the content root                     |
+| CI passes but deploy is stale          | Pages source is a branch, not Actions                                | Switch Pages to GitHub Actions and rerun                                      |
 
 ## Handoff report
 

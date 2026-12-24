@@ -1,5 +1,6 @@
 [tools]
 bun = "latest"
+marksman = "latest"
 nub = "latest"
 
 [tasks.test]

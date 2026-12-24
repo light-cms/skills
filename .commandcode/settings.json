@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Shell(node --test scripts/check-content.test.mjs 2 >& 1)"
+    ],
+    "deny": [],
+    "defaultMode": "default"
+  }
+}

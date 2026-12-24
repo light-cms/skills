@@ -43,7 +43,9 @@ Body text.
 `;
 
 test("accepts a LightCMS-shaped YAML post", async () => {
-	const result = await withFixtures({ "content/posts/first-post.md": validPost });
+	const result = await withFixtures({
+		"content/posts/first-post.md": validPost,
+	});
 	assert.equal(result.status, 0, result.stderr);
 	assert.match(result.stdout, /OK: 0 warning\(s\)/);
 });
@@ -65,7 +67,10 @@ test("rejects a missing title or post description", async () => {
 
 test("rejects a string draft", async () => {
 	const result = await withFixtures({
-		"content/posts/first-post.md": validPost.replace("draft: false", 'draft: "false"'),
+		"content/posts/first-post.md": validPost.replace(
+			"draft: false",
+			'draft: "false"',
+		),
 	});
 	assert.equal(result.status, 1);
 	assert.match(result.stderr, /draft must be a boolean/);
@@ -111,8 +116,10 @@ Body text.
 
 test("warns on local or relative image paths", async () => {
 	const result = await withFixtures({
-		"content/posts/first-post.md":
-			validPost.replace("draft: false", 'draft: false\nimage: "http://localhost/og.png"'),
+		"content/posts/first-post.md": validPost.replace(
+			"draft: false",
+			'draft: false\nimage: "http://localhost/og.png"',
+		),
 	});
 	assert.equal(result.status, 0);
 	assert.match(result.stderr, /og:image must use the deployed origin/);

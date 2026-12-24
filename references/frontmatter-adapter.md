@@ -8,37 +8,6 @@ The script is not bundled in this skill. Copy it into the target repository as `
 
 ```js
 #!/usr/bin/env node
-/**
- * adapt-frontmatter.mjs — universal frontmatter adapter
- *
- * Converts YAML / TOML / JSON frontmatter between:
- *   Zola, Hugo, Jekyll, Eleventy, Astro
- *
- * Install:  npm i yaml smol-toml
- *
- * Usage:    node scripts/adapt-frontmatter.mjs <content-dir> --to <ssg> [options]
- *
- * Options:
- *   --from <ssg>     Source SSG (default: auto-detected from repo files)
- *   --to   <ssg>     Target SSG (default: auto-detected from repo files)
- *   --format <fmt>   Output format: yaml | toml | json (default: preserve input)
- *   --dry-run        Show what would change, don't write
- *   --check          Exit 1 if any file would change (CI gate)
- *   --verbose        Per-file details
- *   --help, -h       Show this message
- *
- * Examples:
- *   node scripts/adapt-frontmatter.mjs content --from hugo --to zola
- *   node scripts/adapt-frontmatter.mjs content --to zola
- *   node scripts/adapt-frontmatter.mjs content --to zola --check
- *
- * Guarantees:
- *   - Idempotent: running twice with the same --to produces no further changes.
- *   - Round-trippable: Hugo -> Zola -> Hugo preserves all data.
- *   - Unknown fields are preserved in extra.* on Zola, top-level elsewhere.
- *   - Comments are not preserved (parse + re-serialize).
- */
-
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, extname, relative, resolve } from 'node:path';
