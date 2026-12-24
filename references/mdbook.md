@@ -128,7 +128,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/jdx/mise:2026.9.6
+      image: ghcr.io/jdx/mise:debian
     steps:
       - uses: actions/checkout@main
       - uses: actions/cache@main
